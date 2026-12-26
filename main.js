@@ -1,14 +1,28 @@
 const fs = require("fs");
-const buf = fs.readFileSync(process.argv[2]);
-const out = Buffer.allocUnsafe(buf.length);
-let o = 0, pending = false, has = false;
-for (let i = 0; i < buf.length; i++) {
-  const c = buf[i];
-  if (c === 10) { out[o++] = 10; pending = false; has = false; }
-  else if (c === 32 || c === 9) { if (has) pending = true; }
-  else {
-    if (pending) { out[o++] = 32; pending = false; }
-    out[o++] = c; has = true;
+
+const input = fs.readFileSync(process.argv[2]);
+const output = Buffer.allocUnsafe(input.length);
+let write = 0;
+let pendingSpace = false;
+let lineHasContent = false;
+
+const length = input.length;
+for (let read = 0; read < length; read++) {
+  const byte = input[read];
+  if (byte === 32 || byte === 9) {
+    if (lineHasContent) pendingSpace = true;
+  } else if (byte === 10) {
+    pendingSpace = false;
+    lineHasContent = false;
+    output[write++] = 10;
+  } else {
+    if (pendingSpace) {
+      output[write++] = 32;
+      pendingSpace = false;
+    }
+    lineHasContent = true;
+    output[write++] = byte;
   }
 }
-process.stdout.write(out.subarray(0, o));
+
+process.stdout.write(output.subarray(0, write));
