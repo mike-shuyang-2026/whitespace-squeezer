@@ -13,7 +13,7 @@ Fastest Node.js 22 entry: squeezes whitespace in a UTF-8 text file
 ## Usage
 
 ```sh
-node main.js <file> > squeezed.txt
+node main.ts <file> > squeezed.txt
 ```
 
 One CLI argument: the path of the input file.
